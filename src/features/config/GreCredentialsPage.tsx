@@ -12,6 +12,7 @@ import PageHeader from '@/components/common/PageHeader';
 import { useCompanyContextStore } from '@/stores/company-context.store';
 import { greCredentialsService } from '@/services/gre-credentials.service';
 import type { GreEnvCredentials } from '@/services/gre-credentials.service';
+import { showApiError } from '@/lib/api-error';
 
 type Environment = 'beta' | 'produccion';
 
@@ -57,7 +58,7 @@ export default function GreCredentialsPage() {
   const testMutation = useMutation({
     mutationFn: () => greCredentialsService.testConnection(companyId!),
     onSuccess: (res) => message.success(res.message || 'Conexion exitosa'),
-    onError: () => message.error('Error en la conexion de prueba'),
+    onError: (err) => showApiError(err, 'Error en la conexion de prueba'),
   });
 
   const clearMutation = useMutation({
