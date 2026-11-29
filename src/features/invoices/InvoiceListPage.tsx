@@ -10,6 +10,7 @@ import MoneyDisplay from '@/components/common/MoneyDisplay';
 import DateCell from '@/components/common/DateCell';
 import DocumentActions from '@/components/common/DocumentActions';
 import DocumentPdfViewer from '@/components/common/DocumentPdfViewer';
+import EnviarCorreoDialog, { EmailCell, type EnviarCorreoTarget } from '@/components/common/EnviarCorreoDialog';
 import AnularDocumentoDialog, {
   type AnulableDocumento,
 } from '@/features/voided-documents/components/AnularDocumentoDialog';
@@ -38,6 +39,7 @@ export default function InvoiceListPage() {
   const [montoHasta, setMontoHasta] = useState<number | null>(null);
   const [anularTarget, setAnularTarget] = useState<AnulableDocumento | null>(null);
   const [pdfTarget, setPdfTarget] = useState<Invoice | null>(null);
+  const [emailTarget, setEmailTarget] = useState<EnviarCorreoTarget | null>(null);
   const [exporting, setExporting] = useState(false);
 
   // Todas las series de factura disponibles en las sucursales de la empresa actual
@@ -135,6 +137,31 @@ export default function InvoiceListPage() {
           <div style={{ fontSize: 12 }}>{record.cliente?.razon_social}</div>
           <div style={{ fontSize: 11, color: '#999' }}>{record.cliente?.numero_documento}</div>
         </div>
+      ),
+    },
+    {
+      title: 'Email',
+      key: 'email',
+      width: 210,
+      responsive: ['md'],
+      // Los clicks aqui NO deben disparar el onRow que abre el visor PDF
+      onCell: () => ({
+        onClick: (e) => e.stopPropagation(),
+      }),
+      render: (_, record) => (
+        <EmailCell
+          email={record.cliente?.email}
+          enviarEmail={record.cliente?.enviar_email}
+          aceptado={record.estado_sunat === 'ACEPTADO'}
+          onClick={() =>
+            setEmailTarget({
+              id: record.id,
+              numero: record.numero_completo,
+              clienteNombre: record.cliente?.razon_social,
+              email: record.cliente?.email,
+            })
+          }
+        />
       ),
     },
     {
@@ -363,6 +390,16 @@ export default function InvoiceListPage() {
         onClose={() => setAnularTarget(null)}
         onSuccess={() => refetch()}
       />
+
+      {emailTarget && (
+        <EnviarCorreoDialog
+          key={emailTarget.id}
+          documentType="invoices"
+          target={emailTarget}
+          onClose={() => setEmailTarget(null)}
+          onSent={() => refetch()}
+        />
+      )}
 
       <DocumentPdfViewer
         documentType="invoices"

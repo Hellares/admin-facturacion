@@ -157,6 +157,8 @@ export interface ClienteDocumento {
   ubigeo?: string;
   telefono?: string;
   email?: string;
+  /** Marcado para recibir sus comprobantes por correo. */
+  enviar_email?: boolean;
 }
 
 // === Bancarizacion ===

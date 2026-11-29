@@ -9,6 +9,7 @@ import MoneyDisplay from '@/components/common/MoneyDisplay';
 import DateCell from '@/components/common/DateCell';
 import DocumentActions from '@/components/common/DocumentActions';
 import DocumentPdfViewer from '@/components/common/DocumentPdfViewer';
+import EnviarCorreoDialog, { EmailCell, type EnviarCorreoTarget } from '@/components/common/EnviarCorreoDialog';
 import OrigenTag from '@/components/common/OrigenTag';
 import EstadoBadge from '@/components/common/EstadoBadge';
 import AnularBoletaDialog from './components/AnularBoletaDialog';
@@ -36,6 +37,7 @@ export default function BoletaListPage() {
   const [montoHasta, setMontoHasta] = useState<number | null>(null);
   const [anularTarget, setAnularTarget] = useState<Boleta | null>(null);
   const [pdfTarget, setPdfTarget] = useState<Boleta | null>(null);
+  const [emailTarget, setEmailTarget] = useState<EnviarCorreoTarget | null>(null);
   const [exporting, setExporting] = useState(false);
 
   const seriesOptions = useMemo(() => {
@@ -116,6 +118,31 @@ export default function BoletaListPage() {
           <div style={{ fontSize: 12 }}>{record.cliente?.razon_social}</div>
           <div style={{ fontSize: 11, color: '#999' }}>{record.cliente?.numero_documento}</div>
         </div>
+      ),
+    },
+    {
+      title: 'Email',
+      key: 'email',
+      width: 210,
+      responsive: ['md'],
+      // Los clicks aqui NO deben disparar el onRow que abre el visor PDF
+      onCell: () => ({
+        onClick: (e) => e.stopPropagation(),
+      }),
+      render: (_, record) => (
+        <EmailCell
+          email={record.cliente?.email}
+          enviarEmail={record.cliente?.enviar_email}
+          aceptado={record.estado_sunat === 'ACEPTADO'}
+          onClick={() =>
+            setEmailTarget({
+              id: record.id,
+              numero: record.numero_completo,
+              clienteNombre: record.cliente?.razon_social,
+              email: record.cliente?.email,
+            })
+          }
+        />
       ),
     },
     {
@@ -341,6 +368,16 @@ export default function BoletaListPage() {
         onClose={() => setAnularTarget(null)}
         onSuccess={() => refetch()}
       />
+
+      {emailTarget && (
+        <EnviarCorreoDialog
+          key={emailTarget.id}
+          documentType="boletas"
+          target={emailTarget}
+          onClose={() => setEmailTarget(null)}
+          onSent={() => refetch()}
+        />
+      )}
 
       <DocumentPdfViewer
         documentType="boletas"
