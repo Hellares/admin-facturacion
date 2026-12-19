@@ -6,6 +6,7 @@ import { clientService } from '@/services/client.service';
 import { lookupService } from '@/services/lookup.service';
 import { useCompanyContextStore } from '@/stores/company-context.store';
 import { TIPO_DOCUMENTO_OPTIONS } from '@/utils/constants';
+import { CLIENTE_VARIOS } from '@/schemas/boleta.schema';
 import type { Client } from '@/types/client.types';
 
 type DocumentType = 'factura' | 'boleta' | 'credit_note' | 'debit_note' | 'dispatch_guide' | 'cotizacion';
@@ -23,7 +24,7 @@ interface ClientSelectorProps {
 }
 
 export default function ClientSelector({ prefix = 'client', documentType }: ClientSelectorProps) {
-  const { control, setValue, watch, formState: { errors } } = useFormContext();
+  const { control, setValue, clearErrors, watch, formState: { errors } } = useFormContext();
   const companyId = useCompanyContextStore((s) => s.selectedCompanyId);
   const [searching, setSearching] = useState(false);
   const [showForm, setShowForm] = useState(true);
@@ -154,6 +155,14 @@ export default function ClientSelector({ prefix = 'client', documentType }: Clie
     }
   };
 
+  const usarClienteVarios = () => {
+    // También borra los datos de contacto que hubiera de otro cliente
+    const datos = { ...CLIENTE_VARIOS, nombre_comercial: '', direccion: '', email: '', telefono: '' };
+    Object.entries(datos).forEach(([campo, valor]) => setValue(`${p}${campo}`, valor));
+    clearErrors(prefix || undefined);
+    ultimaBusqueda.current = '';
+  };
+
   const avisoNumero = (() => {
     if (documentType === 'factura' && /^\d{8}$/.test(numeroActual)) {
       return 'La factura requiere RUC (11 dígitos). Para un DNI emita boleta.';
@@ -171,6 +180,7 @@ export default function ClientSelector({ prefix = 'client', documentType }: Clie
       render={({ field }) => (
         <Input.Search
           {...field}
+          id={`${p}numero_documento`}
           onChange={(e) => onNumeroChange(e.target.value, field.onChange)}
           enterButton="Buscar"
           loading={searching}
@@ -190,7 +200,7 @@ export default function ClientSelector({ prefix = 'client', documentType }: Clie
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' }}>
-          <Form.Item label="Tipo" required style={{ marginBottom: 0, width: 170 }}>
+          <Form.Item label="Tipo" required={documentType === 'factura'} style={{ marginBottom: 0, width: 170 }}>
             <Controller
               name={`${p}tipo_documento`}
               control={control}
@@ -200,10 +210,21 @@ export default function ClientSelector({ prefix = 'client', documentType }: Clie
             />
           </Form.Item>
           <Form.Item
-            label={documentType === 'factura' ? 'RUC del cliente' : 'Documento del cliente'}
-            required
+            // Sin esto, un clic en el texto de la etiqueta accionaría el botón Boleta simple
+            htmlFor={`${p}numero_documento`}
+            label={documentType === 'factura' ? 'RUC del cliente' : (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                Documento del cliente
+                <Button size="small" onClick={usarClienteVarios} style={{ fontSize: 11, height: 20, padding: '0 8px' }}>
+                  Boleta simple
+                </Button>
+              </span>
+            )}
+            required={documentType === 'factura'}
             validateStatus={getError('numero_documento') ? 'error' : avisoNumero ? 'warning' : ''}
-            help={getError('numero_documento')?.message ?? avisoNumero ?? 'Se busca solo al completar los dígitos'}
+            help={getError('numero_documento')?.message ?? avisoNumero ?? (documentType === 'boleta'
+              ? 'Se busca solo al completar los dígitos. Sin documento ni nombre, sale a CLIENTE VARIOS'
+              : 'Se busca solo al completar los dígitos')}
             style={{ marginBottom: 0, flex: '1 1 260px' }}
           >
             {campoNumero}
@@ -214,7 +235,7 @@ export default function ClientSelector({ prefix = 'client', documentType }: Clie
         <div style={{ background: '#f4f6f8', borderRadius: 8, padding: '12px 14px', display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
           <Form.Item
             label={documentType === 'factura' ? 'Razón social' : 'Nombre'}
-            required
+            required={documentType === 'factura'}
             validateStatus={getError('razon_social') ? 'error' : ''}
             help={getError('razon_social')?.message}
             style={{ marginBottom: 8, flex: '2 1 280px' }}
@@ -224,7 +245,12 @@ export default function ClientSelector({ prefix = 'client', documentType }: Clie
           <Form.Item label="Celular" style={{ marginBottom: 8, flex: '1 1 150px' }}>
             <Controller name={`${p}telefono`} control={control} render={({ field }) => <Input {...field} inputMode="tel" />} />
           </Form.Item>
-          <Form.Item label="Email" style={{ marginBottom: 8, flex: '1 1 200px' }}>
+          <Form.Item
+            label="Email"
+            validateStatus={getError('email') ? 'error' : ''}
+            help={getError('email')?.message}
+            style={{ marginBottom: 8, flex: '1 1 200px' }}
+          >
             <Controller name={`${p}email`} control={control} render={({ field }) => <Input {...field} type="email" />} />
           </Form.Item>
           <Form.Item label="Dirección" style={{ marginBottom: 4, flex: '1 1 100%' }}>

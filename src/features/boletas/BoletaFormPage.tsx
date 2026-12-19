@@ -11,7 +11,7 @@ import PaymentTermsForm from '@/components/forms/PaymentTermsForm';
 import DetraccionForm from '@/components/forms/DetraccionForm';
 import MediosPagoForm from '@/components/forms/MediosPagoForm';
 import ComprobanteFormLayout, { FormSection } from '@/components/forms/ComprobanteFormLayout';
-import { boletaSchema, type BoletaFormValues } from '@/schemas/boleta.schema';
+import { boletaSchema, CLIENTE_VARIOS, esClienteVacio, type BoletaFormValues } from '@/schemas/boleta.schema';
 import { useCreateBoleta } from './hooks/useBoletas';
 import { useCompanyContextStore } from '@/stores/company-context.store';
 import { showApiError } from '@/lib/api-error';
@@ -92,9 +92,16 @@ export default function BoletaFormPage() {
     }
   };
 
+  const emitir = (e: React.FormEvent) => {
+    if (esClienteVacio(getValues('client'))) {
+      setValue('client', { ...getValues('client'), ...CLIENTE_VARIOS });
+    }
+    return handleSubmit(onSubmit, onValidationError)(e);
+  };
+
   return (
     <FormProvider {...methods}>
-      <form onSubmit={handleSubmit(onSubmit, onValidationError)}>
+      <form onSubmit={emitir}>
         <ComprobanteFormLayout tipo="boleta" submitting={createMutation.isPending} errorFields={Object.keys(errors)}
           debajoDeBotones={(
                 <FormSection title="Pago">
