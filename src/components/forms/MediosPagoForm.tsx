@@ -4,7 +4,7 @@ import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
 import { bancarizacionService } from '@/services/bancarizacion.service';
-import { MEDIO_PAGO_EFECTIVO, MEDIOS_PAGO_CON_BANCO } from '@/utils/constants';
+import { MEDIO_PAGO_EFECTIVO, MEDIOS_PAGO_CON_BANCO, MEDIOS_PAGO_PANEL } from '@/utils/constants';
 import { exigeMedioPago, totalDocumento } from '@/utils/bancarizacion';
 import { formatMoney } from '@/utils/format';
 
@@ -73,7 +73,7 @@ export default function MediosPagoForm({ exigir = false }: { exigir?: boolean })
                 aria-label="Medio de pago" showSearch optionFilterProp="label" placeholder="Elija cómo pagó" style={{ flex: 1, minWidth: 0 }}
                 loading={isLoading} value={pago.tipo || undefined} onChange={(v) => cambiarTipo(i, v)}
                 status={error?.tipo ? 'error' : undefined}
-                options={catalogo?.map((m) => ({ value: m.codigo, label: m.descripcion }))}
+                options={MEDIOS_PAGO_PANEL.flatMap((c) => catalogo?.filter((m) => m.codigo === c).map((m) => ({ value: c, label: m.descripcion })) ?? [])}
               />
               {(!obligatorio || fields.length > 1) && (
                 <Button type="text" danger aria-label="Quitar pago" icon={<DeleteOutlined />} onClick={() => remove(i)} />

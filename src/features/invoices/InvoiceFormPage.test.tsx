@@ -15,7 +15,7 @@ vi.mock('@/services/catalog.service', () => ({
   catalogService: { getDetracciones: vi.fn().mockResolvedValue([{ codigo: '020', descripcion: 'Mantenimiento', porcentaje: 12 }]) },
 }));
 vi.mock('@/services/bancarizacion.service', () => ({
-  bancarizacionService: { getMediosPago: vi.fn().mockResolvedValue([{ codigo: 'TRAN', descripcion: 'Transferencia bancaria' }, { codigo: 'EFEC', descripcion: 'Efectivo' }]) },
+  bancarizacionService: { getMediosPago: vi.fn().mockResolvedValue([{ codigo: 'TRAN', descripcion: 'Transferencia bancaria' }, { codigo: 'EFEC', descripcion: 'Efectivo' }, { codigo: 'CHEQ', descripcion: 'Cheque no negociable' }]) },
 }));
 const linea = (unidad: string, precio: number) => ({
   codigo: '', descripcion: 'X', unidad, cantidad: 1, mto_precio_unitario: precio, tip_afe_igv: '10', porcentaje_igv: 18,
@@ -120,6 +120,7 @@ describe('InvoiceFormPage: cómo pagó el cliente', () => {
     abrir([linea('NIU', 2500)]);
     await screen.findByText('¿Cómo pagó el cliente?');
     await elegir('Efectivo');
+    expect(screen.queryByTitle('Cheque no negociable')).toBeNull();
     await screen.findByText(/no podrá usar el gasto ni el IGV/);
     const monto = screen.getByLabelText('Monto pagado');
     expect(screen.getByText('Pago completo')).toBeTruthy();
