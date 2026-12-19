@@ -81,7 +81,7 @@ export default function ItemsTable({ name = 'detalles', simplified = false, comp
       size={tam}
       value={watchedItems?.[index]?.codigo}
       onChange={(e) => setValue(`${name}.${index}.codigo`, e.target.value)}
-      placeholder={compacto ? 'Código' : 'COD'}
+      placeholder={compacto ? 'Opcional' : 'COD'}
       disabled={lockCodigo}
     />
   );

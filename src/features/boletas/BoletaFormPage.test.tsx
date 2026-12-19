@@ -57,20 +57,6 @@ describe('BoletaFormPage: cliente vacío', () => {
     });
   }, 20000);
 
-  it('el botón Boleta simple reemplaza al cliente escrito y emite', async () => {
-    abrir();
-    fireEvent.change(screen.getByPlaceholderText('DNI: 8 dígitos'), { target: { value: '4047623' } });
-    fireEvent.click(screen.getByText('Documento del cliente'));
-    expect(screen.queryByDisplayValue('00000000')).toBeNull(); // la etiqueta no acciona el botón
-    fireEvent.click(screen.getByRole('button', { name: 'Boleta simple' }));
-    expect(screen.getByDisplayValue('00000000')).toBeTruthy();
-    expect(screen.getByDisplayValue('CLIENTE VARIOS')).toBeTruthy();
-    expect(boletaService.create).not.toHaveBeenCalled();
-    emitir();
-    await waitFor(() => expect(boletaService.create).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(boletaService.create).mock.calls[0][0].client.tipo_documento).toBe('0');
-  }, 20000);
-
   it('con documento y sin nombre no emite: pide el nombre', async () => {
     abrir();
     fireEvent.change(screen.getByPlaceholderText('DNI: 8 dígitos'), { target: { value: '4047623' } });

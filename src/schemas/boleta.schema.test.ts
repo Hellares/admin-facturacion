@@ -11,6 +11,12 @@ const errores = (b: object) => {
   return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
 };
 
+it('el codigo del producto es opcional', () => {
+  const b = boleta(CLIENTE_VARIOS);
+  b.detalles[0].codigo = '';
+  expect(errores(b)).toEqual([]);
+});
+
 describe('boleta a CLIENTE VARIOS', () => {
   it('solo aplica si faltan el documento Y el nombre', () => {
     expect(esClienteVacio({ numero_documento: ' ', razon_social: '' })).toBe(true);

@@ -86,7 +86,7 @@ export default function DocumentoAfectadoSelector({
             ? Number((d.mto_valor_unitario * (1 + (d.porcentaje_igv ?? 0) / 100)).toFixed(10))
             : 0);
         return {
-          codigo: d.codigo,
+          codigo: d.codigo || '',
           descripcion: d.descripcion,
           unidad: d.unidad || 'NIU',
           cantidad: d.cantidad,

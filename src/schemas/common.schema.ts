@@ -77,7 +77,7 @@ export const clienteDocumentoSchema = z
   });
 
 export const detalleItemSchema = z.object({
-  codigo: z.string().min(1, 'Requerido').max(50),
+  codigo: z.string().max(50), // opcional para SUNAT: vacio va sin codigo
   descripcion: z.string().min(1, 'Requerido').max(500),
   unidad: z.string().min(1, 'Requerido').max(3),
   cantidad: z.number().min(0.001, 'Minimo 0.001'),
