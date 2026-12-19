@@ -80,6 +80,7 @@ export interface Leyenda {
 // === Detraccion ===
 export interface Detraccion {
   codigo_bien_servicio: string;
+  descripcion_bien_servicio?: string;
   codigo_medio_pago?: string;
   cuenta_banco: string;
   porcentaje?: number;

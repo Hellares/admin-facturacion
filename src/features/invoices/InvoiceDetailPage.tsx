@@ -165,13 +165,21 @@ export default function InvoiceDetailPage() {
   );
 
   const detraccion = invoice.detraccion ? (
-    <Card title="Detracción" size="small" style={{ borderRadius: 8 }}>
+    <Card title="Operación sujeta a detracción (SPOT)" size="small" style={{ borderRadius: 8 }}>
       <Descriptions column={2} size="small">
-        <Descriptions.Item label="Código">{invoice.detraccion.codigo_bien_servicio}</Descriptions.Item>
-        <Descriptions.Item label="Cuenta banco">{invoice.detraccion.cuenta_banco}</Descriptions.Item>
+        <Descriptions.Item label="Servicio" span={2}>
+          {[invoice.detraccion.codigo_bien_servicio, invoice.detraccion.descripcion_bien_servicio].filter(Boolean).join(' - ')}
+        </Descriptions.Item>
         <Descriptions.Item label="Porcentaje">{invoice.detraccion.porcentaje}%</Descriptions.Item>
-        <Descriptions.Item label="Monto">{formatMoney(invoice.detraccion.monto || 0, moneda)}</Descriptions.Item>
+        <Descriptions.Item label="Monto a depositar">{formatMoney(invoice.detraccion.monto || 0, moneda)}</Descriptions.Item>
+        <Descriptions.Item label="Cuenta Banco de la Nación">{invoice.detraccion.cuenta_banco}</Descriptions.Item>
+        <Descriptions.Item label="Neto sin detracción">
+          {formatMoney((invoice.totales?.total ?? 0) - (invoice.detraccion.monto || 0), moneda)}
+        </Descriptions.Item>
       </Descriptions>
+      <div style={{ fontSize: 12, color: '#5b6573' }}>
+        Si el cliente paga el total de la factura, el proveedor deposita la detracción en su cuenta del Banco de la Nación.
+      </div>
     </Card>
   ) : null;
 
