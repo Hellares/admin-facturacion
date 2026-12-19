@@ -14,6 +14,9 @@ vi.mock('@/services/invoice.service', () => ({
 vi.mock('@/services/catalog.service', () => ({
   catalogService: { getDetracciones: vi.fn().mockResolvedValue([{ codigo: '020', descripcion: 'Mantenimiento', porcentaje: 12 }]) },
 }));
+vi.mock('@/services/bancarizacion.service', () => ({
+  bancarizacionService: { getMediosPago: vi.fn().mockResolvedValue([{ codigo: 'TRAN', descripcion: 'Transferencia bancaria' }, { codigo: 'EFEC', descripcion: 'Efectivo' }]) },
+}));
 const linea = (unidad: string, precio: number) => ({
   codigo: '', descripcion: 'X', unidad, cantidad: 1, mto_precio_unitario: precio, tip_afe_igv: '10', porcentaje_igv: 18,
 });
@@ -76,7 +79,7 @@ describe('InvoiceFormPage: detracción por servicios', () => {
   }, 20000);
 
   it('hasta S/ 700 o con productos no aplica', async () => {
-    abrir([linea('ZZ', 700), linea('NIU', 5000)]);
+    abrir([linea('ZZ', 700), linea('NIU', 1300)]); // S/ 2,000 justos: tampoco pide cómo pagó
     expect(await emitir()).toBeUndefined();
   }, 20000);
 
@@ -85,4 +88,56 @@ describe('InvoiceFormPage: detracción por servicios', () => {
     await screen.findByText('Este servicio podría llevar detracción');
     expect(await emitir()).toBeUndefined();
   }, 20000);
+});
+
+describe('InvoiceFormPage: cómo pagó el cliente', () => {
+  const elegir = async (opcion: string) => {
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Medio de pago' }));
+    fireEvent.click(await screen.findByTitle(opcion));
+  };
+  const intentar = () => fireEvent.click(screen.getByRole('button', { name: /Emitir factura/ }));
+  const enviado = async () => {
+    await waitFor(() => expect(invoiceService.create).toHaveBeenCalledTimes(1));
+    return vi.mocked(invoiceService.create).mock.calls[0][0].medios_pago;
+  };
+
+  it('sobre S/ 2,000 no emite sin el pago; con transferencia pide operación y banco', async () => {
+    abrir([linea('NIU', 2680)]);
+    await screen.findByText('¿Cómo pagó el cliente?');
+    intentar();
+    await screen.findByText('Elija cómo pagó', { selector: 'div' });
+    await elegir('Transferencia bancaria');
+    await screen.findByText('Ponga el N° de operación');
+    fireEvent.change(screen.getByLabelText('N° de operación'), { target: { value: '998877' } });
+    await screen.findByText('Ponga el banco');
+    expect(invoiceService.create).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Banco'), { target: { value: 'BCP' } });
+    intentar();
+    expect(await enviado()).toEqual([{ tipo: 'TRAN', monto: 2680, referencia: '998877', entidad_financiera: 'BCP' }]);
+  }, 30000);
+
+  it('en efectivo avisa y deja emitir; si el pago no cubre el total, no', async () => {
+    abrir([linea('NIU', 2500)]);
+    await screen.findByText('¿Cómo pagó el cliente?');
+    await elegir('Efectivo');
+    await screen.findByText(/no podrá usar el gasto ni el IGV/);
+    const monto = screen.getByLabelText('Monto pagado');
+    fireEvent.change(monto, { target: { value: '2000' } });
+    intentar();
+    await screen.findByText('Los pagos suman 2000.00 y la factura es de 2500.00');
+    expect(invoiceService.create).not.toHaveBeenCalled();
+    fireEvent.change(monto, { target: { value: '2500' } });
+    intentar();
+    expect(await enviado()).toMatchObject([{ tipo: 'EFEC', monto: 2500 }]);
+  }, 30000);
+
+  it('si el total baja del umbral, el cuadro se va y no estorba', async () => {
+    abrir([linea('NIU', 2500)]);
+    await screen.findByText('¿Cómo pagó el cliente?');
+    lineas = [linea('NIU', 900)];
+    fireEvent.click(screen.getByText('cargar'));
+    await waitFor(() => expect(screen.queryByText('¿Cómo pagó el cliente?')).toBeNull());
+    intentar();
+    expect(await enviado()).toBeUndefined();
+  }, 30000);
 });

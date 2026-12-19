@@ -86,6 +86,10 @@ export default function InvoiceFormPage() {
 
   const onValidationError = (formErrors: Record<string, unknown>) => {
     const fieldNames = Object.keys(formErrors);
+    if (fieldNames.length === 1 && fieldNames[0] === 'medios_pago') {
+      message.error('Complete cómo pagó el cliente');
+      return;
+    }
     devLog.error('Form validation errors:', formErrors);
     message.error(`Campos con error: ${fieldNames.join(', ')}`);
   };
@@ -122,7 +126,7 @@ export default function InvoiceFormPage() {
           debajoDeBotones={(
                 <FormSection title="Pago">
                   <PaymentTermsForm />
-                  <MediosPagoForm />
+                  <MediosPagoForm exigir />
                   <Collapse
                     ghost
                     items={[{

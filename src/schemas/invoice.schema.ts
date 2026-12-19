@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { exigeMedioPago, totalDocumento } from '@/utils/bancarizacion';
 import { clienteDocumentoSchema, detalleItemSchema, cuotaSchema, medioPagoSchema, detraccionSchema, percepcionSchema } from './common.schema';
 
 export const invoiceSchema = z.object({
@@ -26,6 +27,18 @@ export const invoiceSchema = z.object({
         code: z.ZodIssueCode.custom,
         message: 'Debe agregar al menos una cuota para pago a credito',
         path: ['forma_pago_cuotas'],
+      });
+    }
+  }
+
+  const total = totalDocumento(data.detalles);
+  if (exigeMedioPago(data.forma_pago_tipo, data.moneda, total)) {
+    const pagado = (data.medios_pago ?? []).reduce((s, p) => s + p.monto, 0);
+    if (pagado < total - 0.005) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: pagado ? `Los pagos suman ${pagado.toFixed(2)} y la factura es de ${total.toFixed(2)}` : 'Indique cómo pagó el cliente',
+        path: ['medios_pago'],
       });
     }
   }

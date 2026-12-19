@@ -21,6 +21,7 @@ function abrir(detraccion: object | null) {
   vi.mocked(invoiceService.getById).mockResolvedValue({
     id: 350, numero_completo: 'F001-3', fecha_emision: '2026-12-19', moneda: 'PEN', estado_sunat: 'ACEPTADO',
     detalles: [], totales: { gravada: 2118.64, igv: 381.36, total: 2500 }, detraccion,
+    medios_pago: [{ tipo: 'TRAN', descripcion: 'Transferencia bancaria', monto: 1234, referencia: '998877', entidad_financiera: 'BCP' }],
   } as never);
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -40,5 +41,7 @@ describe('InvoiceDetailPage: detracción', () => {
     abrir(null);
     await screen.findAllByText('F001-3');
     expect(screen.queryByText(/sujeta a detracción/)).toBeNull();
+    expect(screen.getByText('Transferencia bancaria · BCP · Op. 998877')).toBeTruthy();
+    expect(screen.getByText('S/ 1,234.00')).toBeTruthy();
   }, 20000);
 });

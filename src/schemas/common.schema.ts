@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MEDIO_PAGO_EFECTIVO, MEDIOS_PAGO_CON_BANCO } from '@/utils/constants';
 
 /**
  * Valida el numero de documento segun el tipo SUNAT (catalogo 06):
@@ -105,9 +106,17 @@ export const cuotaSchema = z.object({
 });
 
 export const medioPagoSchema = z.object({
-  tipo: z.string().min(1, 'Requerido').max(10),
+  tipo: z.string().min(1, 'Elija cómo pagó').max(10),
   monto: z.number().min(0.01, 'Monto minimo 0.01'),
   referencia: z.string().max(100).optional().or(z.literal('')),
+  entidad_financiera: z.string().max(100).optional().or(z.literal('')),
+}).superRefine((pago, ctx) => {
+  if (pago.tipo !== MEDIO_PAGO_EFECTIVO && !pago.referencia?.trim()) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Ponga el N° de operación', path: ['referencia'] });
+  }
+  if (MEDIOS_PAGO_CON_BANCO.includes(pago.tipo) && !pago.entidad_financiera?.trim()) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Ponga el banco', path: ['entidad_financiera'] });
+  }
 });
 
 export const detraccionSchema = z.object({

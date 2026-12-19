@@ -85,3 +85,6 @@ export const IGV_PORCENTAJE_DEFAULT = 18;
 // === Umbral Bancarizacion ===
 export const BANCARIZACION_UMBRAL_PEN = 2000;
 export const BANCARIZACION_UMBRAL_USD = 500;
+export const MEDIO_PAGO_EFECTIVO = 'EFEC';
+/** Los que tienen requiere_banco en el catálogo de la API; el resto son billeteras y efectivo. */
+export const MEDIOS_PAGO_CON_BANCO = ['TRAN', 'DEPO', 'TDEB', 'TCRE', 'POS', 'BANCA_WEB', 'BANCA_APP', 'QR', 'CHEQ', 'GIRO', 'REME', 'CRED'];

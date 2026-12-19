@@ -183,6 +183,20 @@ export default function InvoiceDetailPage() {
     </Card>
   ) : null;
 
+  const pagos = invoice.medios_pago?.length ? (
+    <Card title="Cómo pagó el cliente" size="small" style={{ borderRadius: 8 }}>
+      {invoice.medios_pago.map((p, i) => (
+        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '4px 0' }}>
+          <span>
+            {[p.descripcion ?? p.tipo, p.entidad_financiera, p.referencia && `Op. ${p.referencia}`, p.fecha_operacion && formatDate(p.fecha_operacion)]
+              .filter(Boolean).join(' · ')}
+          </span>
+          <span style={{ whiteSpace: 'nowrap' }}>{formatMoney(p.monto, moneda)}</span>
+        </div>
+      ))}
+    </Card>
+  ) : null;
+
   return (
     <div>
       <ComprobanteDetalle
@@ -204,7 +218,7 @@ export default function InvoiceDetailPage() {
         hash={invoice.hash}
         acciones={acciones}
         avisos={avisos}
-        extra={detraccion}
+        extra={<>{detraccion}{pagos}</>}
         datos={[
           { label: 'Origen', value: <OrigenTag origen={invoice.origen} size="default" /> },
           { label: 'Vencimiento', value: invoice.fecha_vencimiento ? formatDate(invoice.fecha_vencimiento) : '-' },

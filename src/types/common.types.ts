@@ -67,8 +67,11 @@ export interface Cuota {
 // === Medio de Pago ===
 export interface MedioPago {
   tipo: string;
+  descripcion?: string;
   monto: number;
-  referencia?: string;
+  referencia?: string | null;
+  entidad_financiera?: string | null;
+  fecha_operacion?: string | null;
 }
 
 // === Leyenda ===
