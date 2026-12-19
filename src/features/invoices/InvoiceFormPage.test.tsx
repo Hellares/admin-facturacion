@@ -122,10 +122,21 @@ describe('InvoiceFormPage: cómo pagó el cliente', () => {
     await elegir('Efectivo');
     await screen.findByText(/no podrá usar el gasto ni el IGV/);
     const monto = screen.getByLabelText('Monto pagado');
+    expect(screen.getByText('Pago completo')).toBeTruthy();
     fireEvent.change(monto, { target: { value: '2000' } });
+    expect((await screen.findByText('Falta completar')).parentElement?.textContent).toContain('S/ 500.00');
     intentar();
     await screen.findByText('Los pagos suman 2000.00 y la factura es de 2500.00');
     expect(invoiceService.create).not.toHaveBeenCalled();
+    fireEvent.change(monto, { target: { value: '2600' } });
+    expect((await screen.findByText('Se pasa del total por')).parentElement?.textContent).toContain('S/ 100.00');
+    fireEvent.change(monto, { target: { value: '2000' } });
+    fireEvent.click(screen.getByRole('button', { name: /Agregar otro pago/ })); // entra con lo que falta
+    await waitFor(() => expect(screen.getAllByLabelText('Monto pagado')).toHaveLength(2));
+    expect((screen.getAllByLabelText('Monto pagado')[1] as HTMLInputElement).value).toBe('500.00');
+    expect(screen.getByText('Pago completo')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Quitar pago' })[1]);
+    await screen.findByText('Falta completar');
     fireEvent.change(monto, { target: { value: '2500' } });
     intentar();
     expect(await enviado()).toMatchObject([{ tipo: 'EFEC', monto: 2500 }]);

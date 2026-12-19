@@ -55,6 +55,9 @@ export default function MediosPagoForm({ exigir = false }: { exigir?: boolean })
     cambiar(i, 'tipo', tipo);
   };
   const falta = Math.round((total - pagos.reduce((s, p) => s + (p.monto || 0), 0)) * 100) / 100;
+  const saldo = falta > 0
+    ? { texto: 'Falta completar', monto: falta, color: '#ad4e00' }
+    : { texto: falta < 0 ? 'Se pasa del total por' : 'Pago completo', monto: falta < 0 ? -falta : total, color: falta < 0 ? '#ad4e00' : '#237804' };
 
   const lista = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -98,6 +101,12 @@ export default function MediosPagoForm({ exigir = false }: { exigir?: boolean })
       })}
       {isError && <Alert type="error" showIcon message="No se pudo cargar la lista de medios de pago. Recargue la página." />}
       {errorTotal && <div style={{ fontSize: 12, color: '#cf1322' }}>{errorTotal}</div>}
+      {total > 0 && fields.length > 0 && (
+        <div aria-live="polite" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontWeight: 500, color: saldo.color }}>
+          <span>{saldo.texto}</span>
+          <span style={{ whiteSpace: 'nowrap' }}>{formatMoney(saldo.monto, moneda)}</span>
+        </div>
+      )}
       {obligatorio && pagos.some((p) => p.tipo === MEDIO_PAGO_EFECTIVO) && (
         <Alert type="warning" showIcon message="Pago en efectivo: el cliente no podrá usar el gasto ni el IGV de lo que pague así (Ley 28194)." />
       )}
