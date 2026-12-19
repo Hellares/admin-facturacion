@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Spin } from 'antd';
-import { LeftOutlined, CheckOutlined, CloseOutlined, ClockCircleOutlined, StopOutlined } from '@ant-design/icons';
+import { Button, Collapse, Spin } from 'antd';
+import { LeftOutlined, CheckOutlined, CloseOutlined, ClockCircleOutlined, StopOutlined, WarningOutlined } from '@ant-design/icons';
 import { formatDate, formatMoney } from '@/utils/format';
 import { calculateItemTotals } from '@/utils/tax-calculator';
 import { SUNAT_STATUS_LABELS } from '@/constants/sunat-statuses';
@@ -32,6 +32,8 @@ interface ComprobanteDetalleProps {
   estado: SunatStatus;
   anulado?: boolean;
   respuestaSunat?: string;
+  /** Observaciones del CDR: SUNAT acepta el comprobante pero avisa de un dato por corregir. */
+  observaciones?: string[];
   hash?: string;
   /** Botones de acción (PDF, WhatsApp, XML, CDR, enviar a SUNAT). */
   acciones: ReactNode;
@@ -168,6 +170,34 @@ export default function ComprobanteDetalle(p: ComprobanteDetalleProps) {
                 <span style={{ color: '#5b6573', fontSize: 11 }}>{final && p.actualizadoEn ? `${formatDate(p.actualizadoEn)} ${hora(p.actualizadoEn)}` : ''}</span>
               </li>
             </ol>
+            {!!p.observaciones?.length && (
+              <Collapse
+                size="small"
+                style={{ background: '#fff7e6', borderColor: '#ffd591' }}
+                items={[{
+                  key: 'obs',
+                  label: (
+                    <span style={{ fontSize: 12, fontWeight: 500, color: '#ad6800' }}>
+                      <WarningOutlined /> {p.observaciones.length === 1 ? '1 observación de SUNAT' : `${p.observaciones.length} observaciones de SUNAT`}
+                    </span>
+                  ),
+                  children: (
+                    <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {p.observaciones.map((nota, i) => {
+                        // "4093 - motivo - : detalle técnico"
+                        const [motivo, ...tecnico] = nota.split(' - : ');
+                        return (
+                          <li key={i} style={{ fontSize: 12, wordBreak: 'break-word' }}>
+                            {motivo}
+                            {tecnico.length > 0 && <div style={{ fontSize: 11, color: '#5b6573' }}>{tecnico.join(' - : ')}</div>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ),
+                }]}
+              />
+            )}
           </section>
 
           <section style={{ ...TARJETA, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>

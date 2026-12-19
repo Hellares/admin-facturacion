@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ComprobanteDetalle from './ComprobanteDetalle';
 import type { SunatStatus } from '@/types/common.types';
@@ -12,7 +12,9 @@ window.matchMedia ??= ((q: string) => ({
 
 afterEach(cleanup);
 
-function montar(estado: SunatStatus, respuesta?: string) {
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+function montar(estado: SunatStatus, respuesta?: string, observaciones?: string[]) {
   return render(
     <MemoryRouter>
       <ComprobanteDetalle
@@ -29,6 +31,7 @@ function montar(estado: SunatStatus, respuesta?: string) {
         totales={{ gravada: 15.08, igv: 2.72, total: 17.8 }}
         estado={estado}
         respuestaSunat={respuesta}
+        observaciones={observaciones}
         hash="YrQ4+PJv5Of5aVAT83ETCFQHrAk="
         acciones={<button type="button">Ver PDF</button>}
         datos={[{ label: 'Origen', value: 'Portal web' }]}
@@ -46,6 +49,19 @@ describe('ComprobanteDetalle', () => {
     expect(screen.getAllByText('S/ 17.80').length).toBeGreaterThan(0);
     expect(screen.getByText('ANA PEREZ')).toBeTruthy();
     expect(screen.getByText('YrQ4+PJv5Of5aVAT83ETCFQHrAk=')).toBeTruthy();
+  });
+
+  it('con observaciones de SUNAT: se ven al desplegar', () => {
+    montar('ACEPTADO', 'aceptada', ['4093 - El ubigeo del emisor no es válido - : 4093: valor "130007"']);
+    expect(screen.queryByText('4093 - El ubigeo del emisor no es válido')).toBeNull();
+    fireEvent.click(screen.getByText('1 observación de SUNAT'));
+    expect(screen.getByText('4093 - El ubigeo del emisor no es válido')).toBeTruthy();
+    expect(screen.getByText('4093: valor "130007"')).toBeTruthy();
+  });
+
+  it('sin observaciones no aparece el bloque', () => {
+    montar('ACEPTADO', 'aceptada', []);
+    expect(screen.queryByText(/observaci/)).toBeNull();
   });
 
   it('en cola: indica que está enviando y espera la respuesta', () => {

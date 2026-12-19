@@ -192,6 +192,7 @@ export default function InvoiceDetailPage() {
         estado={invoice.estado_sunat}
         anulado={!!anulacionInfo}
         respuestaSunat={invoice.sunat?.descripcion}
+        observaciones={invoice.sunat?.notas}
         hash={invoice.hash}
         acciones={acciones}
         avisos={avisos}

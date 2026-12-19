@@ -161,6 +161,7 @@ export default function BoletaDetailPage() {
         estado={boleta.estado_sunat}
         anulado={!!anulacionInfo || isLocalAnulacion}
         respuestaSunat={boleta.sunat?.descripcion}
+        observaciones={boleta.sunat?.notas}
         hash={boleta.hash}
         acciones={acciones}
         avisos={avisos}
