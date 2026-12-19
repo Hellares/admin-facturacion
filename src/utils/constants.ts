@@ -71,6 +71,7 @@ export const FORMA_PAGO_OPTIONS = [
 // === Tipo de Operacion ===
 export const TIPO_OPERACION_OPTIONS = [
   { value: '0101', label: 'Venta interna' },
+  { value: '1001', label: 'Operación sujeta a detracción' },
   { value: '0112', label: 'Venta interna - Sustenta Gastos Deducibles PPNN' },
   { value: '0200', label: 'Exportación de bienes' },
   { value: '0201', label: 'Exportación de servicios' },

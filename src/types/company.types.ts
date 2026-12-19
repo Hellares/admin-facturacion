@@ -26,6 +26,8 @@ export interface Company {
   politica_garantia?: string;
   cuentas_bancarias: CuentaBancaria[];
   billeteras_digitales: BilleteraDigital[];
+  codigo_detraccion?: string | null;
+  cuenta_detraccion?: string | null;
   usuario_sol: string;
   clave_sol: string;
   certificado_pem?: string;
@@ -94,6 +96,8 @@ export interface CompanyFormData {
   politica_garantia?: string;
   cuentas_bancarias?: CuentaBancaria[];
   billeteras_digitales?: BilleteraDigital[];
+  codigo_detraccion?: string;
+  cuenta_detraccion?: string;
 }
 
 export interface PdfInfo {

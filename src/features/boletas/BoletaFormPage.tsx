@@ -8,7 +8,6 @@ import { devLog } from '@/lib/logger';
 import ClientSelector from '@/components/forms/ClientSelector';
 import ItemsTable from '@/components/forms/ItemsTable';
 import PaymentTermsForm from '@/components/forms/PaymentTermsForm';
-import DetraccionForm from '@/components/forms/DetraccionForm';
 import MediosPagoForm from '@/components/forms/MediosPagoForm';
 import ComprobanteFormLayout, { FormSection } from '@/components/forms/ComprobanteFormLayout';
 import { boletaSchema, CLIENTE_VARIOS, esClienteVacio, type BoletaFormValues } from '@/schemas/boleta.schema';
@@ -79,7 +78,6 @@ export default function BoletaFormPage() {
         branch_id: selectedBranchId || values.branch_id,
         fecha_vencimiento: values.fecha_vencimiento || undefined,
         forma_pago_cuotas: values.forma_pago_tipo === 'Credito' ? values.forma_pago_cuotas : undefined,
-        detraccion: values.detraccion?.codigo_bien_servicio ? values.detraccion : undefined,
         medios_pago: values.medios_pago && values.medios_pago.length > 0 ? values.medios_pago : undefined,
         observaciones: values.observaciones || undefined,
       };
@@ -112,7 +110,7 @@ export default function BoletaFormPage() {
                     items={[{
                       key: 'mas',
                       forceRender: true,
-                      label: <span style={{ fontWeight: 500, color: '#1f3a5f' }}>Más opciones: observaciones, envío a SUNAT, detracción</span>,
+                      label: <span style={{ fontWeight: 500, color: '#1f3a5f' }}>Más opciones: observaciones, envío a SUNAT</span>,
                       children: (
                         <Form layout="vertical" component="div">
                           <Form.Item label="Observaciones" style={{ marginBottom: 12 }}>
@@ -128,7 +126,6 @@ export default function BoletaFormPage() {
                               </Radio.Group>
                             )} />
                           </Form.Item>
-                          <DetraccionForm />
                         </Form>
                       ),
                     }]}

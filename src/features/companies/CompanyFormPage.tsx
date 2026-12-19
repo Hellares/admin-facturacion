@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Card, Form, Input, Tabs, Button, Switch, Space, Row, Col, Divider, Typography, message } from 'antd';
+import { Card, Form, Input, Select, Tabs, Button, Switch, Space, Row, Col, Divider, Typography, message } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,6 +10,8 @@ import CertificateUpload from '@/components/common/CertificateUpload';
 import LogoUpload from '@/components/common/LogoUpload';
 import { useCompany, useCreateCompany, useUpdateCompany } from './hooks/useCompanies';
 import { lookupService } from '@/services/lookup.service';
+import { catalogService } from '@/services/catalog.service';
+import { useQuery } from '@tanstack/react-query';
 import type { CompanyFormData } from '@/types/company.types';
 
 const companySchema = z.object({
@@ -46,7 +48,15 @@ const companySchema = z.object({
   mensaje_pdf: z.string().max(500).optional(),
   terminos_condiciones_pdf: z.string().max(2000).optional(),
   politica_garantia: z.string().max(2000).optional(),
+  codigo_detraccion: z.string().optional(),
+  cuenta_detraccion: z.string().max(20).regex(/^[0-9-]*$/, 'Solo números y guiones').optional(),
+}).refine((v) => !v.codigo_detraccion === !v.cuenta_detraccion, {
+  message: 'Complete el código y la cuenta, o deje los dos vacíos',
+  path: ['cuenta_detraccion'],
 });
+
+// Pesca y transportes usan otro tipo de operación (1002, 1003, 1004) con datos que el panel no pide.
+const DETRACCION_NO_SOPORTADA = ['004', '027', '028'];
 
 type FormValues = z.infer<typeof companySchema>;
 
@@ -58,6 +68,11 @@ export default function CompanyFormPage() {
   const { data: company, isLoading: loadingCompany } = useCompany(Number(id));
   const createMutation = useCreateCompany();
   const updateMutation = useUpdateCompany();
+
+  const { data: detracciones = [] } = useQuery({
+    queryKey: ['catalogo-detracciones'],
+    queryFn: catalogService.getDetracciones,
+  });
 
   const [searchingRuc, setSearchingRuc] = useState(false);
 
@@ -96,6 +111,8 @@ export default function CompanyFormPage() {
       mensaje_pdf: '',
       terminos_condiciones_pdf: '',
       politica_garantia: '',
+      codigo_detraccion: '',
+      cuenta_detraccion: '',
     },
   });
 
@@ -135,6 +152,8 @@ export default function CompanyFormPage() {
         mensaje_pdf: company.mensaje_pdf || '',
         terminos_condiciones_pdf: company.terminos_condiciones_pdf || '',
         politica_garantia: company.politica_garantia || '',
+        codigo_detraccion: company.codigo_detraccion || '',
+        cuenta_detraccion: company.cuenta_detraccion || '',
       });
     }
   }, [company, isEdit, reset]);
@@ -357,9 +376,33 @@ export default function CompanyFormPage() {
       key: 'finanzas',
       label: 'Finanzas',
       children: (
-        <Typography.Text type="secondary">
-          Administre cuentas bancarias y billeteras desde la pagina de detalle de la empresa.
-        </Typography.Text>
+        <Space direction="vertical" size="middle" style={{ width: '100%', maxWidth: 560 }}>
+          <Typography.Text type="secondary">
+            Administre cuentas bancarias y billeteras desde la pagina de detalle de la empresa.
+          </Typography.Text>
+          <Divider plain>Detracción por servicios</Divider>
+          <Typography.Text type="secondary">
+            Las facturas en soles con servicios (ZZ) por más de S/ 700 saldrán con esta detracción. Confirme el código con el contador de la empresa.
+          </Typography.Text>
+          <Form.Item label="Servicio que presta la empresa">
+            <Controller name="codigo_detraccion" control={control} render={({ field }) => (
+              <Select
+                value={field.value || undefined}
+                onChange={(v) => field.onChange(v ?? '')}
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                placeholder="Sin detracción"
+                options={detracciones.filter((d) => !DETRACCION_NO_SOPORTADA.includes(d.codigo)).map((d) => ({
+                  value: d.codigo, label: `${d.codigo} - ${d.descripcion} (${d.porcentaje}%)`,
+                }))}
+              />
+            )} />
+          </Form.Item>
+          <Form.Item label="Cuenta de detracciones (Banco de la Nación)" validateStatus={errors.cuenta_detraccion ? 'error' : ''} help={errors.cuenta_detraccion?.message}>
+            <Controller name="cuenta_detraccion" control={control} render={({ field }) => <Input {...field} maxLength={20} placeholder="Ej: 00-741-123456" />} />
+          </Form.Item>
+        </Space>
       ),
     },
     {
@@ -458,7 +501,7 @@ export default function CompanyFormPage() {
       />
       <Card loading={isEdit && loadingCompany}>
         <Form layout="vertical" component="div">
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit, (e) => message.error(Object.values(e)[0]?.message || 'Revise los campos marcados'))}>
             <Tabs items={tabItems} />
             <div style={{ marginTop: 24, textAlign: 'right' }}>
               <Space>

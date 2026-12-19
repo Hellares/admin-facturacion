@@ -9,6 +9,8 @@ import ClientSelector from '@/components/forms/ClientSelector';
 import ItemsTable from '@/components/forms/ItemsTable';
 import PaymentTermsForm from '@/components/forms/PaymentTermsForm';
 import DetraccionForm from '@/components/forms/DetraccionForm';
+import DetraccionServicios from '@/components/forms/DetraccionServicios';
+import { montoDetraccionServicios } from '@/utils/detraccion';
 import MediosPagoForm from '@/components/forms/MediosPagoForm';
 import ComprobanteFormLayout, { FormSection } from '@/components/forms/ComprobanteFormLayout';
 import { invoiceSchema, type InvoiceFormValues } from '@/schemas/invoice.schema';
@@ -19,7 +21,7 @@ import { MONEDA_OPTIONS, TIPO_OPERACION_OPTIONS } from '@/utils/constants';
 
 export default function InvoiceFormPage() {
   const navigate = useNavigate();
-  const { selectedCompanyId, selectedBranchId, branches } = useCompanyContextStore();
+  const { selectedCompanyId, selectedBranchId, branches, getSelectedCompany } = useCompanyContextStore();
   const createMutation = useCreateInvoice();
 
   const selectedBranch = branches.find((b) => b.id === selectedBranchId);
@@ -97,7 +99,9 @@ export default function InvoiceFormPage() {
         // En Contado no se manda vencimiento: el backend lo ignoraria igual, pero asi el payload es coherente.
         fecha_vencimiento: values.forma_pago_tipo === 'Credito' ? (values.fecha_vencimiento || undefined) : undefined,
         forma_pago_cuotas: values.forma_pago_tipo === 'Credito' ? values.forma_pago_cuotas : undefined,
-        detraccion: values.detraccion?.codigo_bien_servicio ? values.detraccion : undefined,
+        detraccion: values.detraccion?.codigo_bien_servicio
+          ? { ...values.detraccion, monto: montoDetraccionServicios(values, getSelectedCompany()?.codigo_detraccion) }
+          : undefined,
         medios_pago: values.medios_pago && values.medios_pago.length > 0 ? values.medios_pago : undefined,
         observaciones: values.observaciones || undefined,
         numero_orden_compra: values.numero_orden_compra || undefined,
@@ -190,6 +194,7 @@ export default function InvoiceFormPage() {
 
           <FormSection title="Productos">
             <ItemsTable compacto />
+            <DetraccionServicios />
             {errors.detalles && typeof errors.detalles.message === 'string' && (
               <Alert type="error" message={errors.detalles.message} showIcon />
             )}
