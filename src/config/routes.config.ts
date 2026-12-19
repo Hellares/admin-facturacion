@@ -19,6 +19,7 @@ export const ROUTES = {
 
   // Ventas
   INVOICES: '/invoices',
+  DETRACCIONES: '/detracciones',
   INVOICE_NEW: '/invoices/new',
   INVOICE_DETAIL: '/invoices/:id',
   BOLETAS: '/boletas',

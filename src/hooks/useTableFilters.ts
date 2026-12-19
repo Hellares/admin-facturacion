@@ -6,10 +6,11 @@ interface UseTableFiltersOptions {
   defaultPerPage?: number;
   defaultSortBy?: string;
   defaultSortDir?: 'asc' | 'desc';
+  defaultDateRange?: [string | null, string | null];
 }
 
 export function useTableFilters(options: UseTableFiltersOptions = {}) {
-  const { defaultPerPage = 15, defaultSortBy, defaultSortDir = 'desc' } = options;
+  const { defaultPerPage = 15, defaultSortBy, defaultSortDir = 'desc', defaultDateRange = [null, null] } = options;
 
   const selectedCompanyId = useCompanyContextStore((s) => s.selectedCompanyId);
   const selectedBranchId = useCompanyContextStore((s) => s.selectedBranchId);
@@ -19,7 +20,7 @@ export function useTableFilters(options: UseTableFiltersOptions = {}) {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState(defaultSortBy);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>(defaultSortDir);
-  const [dateRange, setDateRange] = useState<[string | null, string | null]>([null, null]);
+  const [dateRange, setDateRange] = useState<[string | null, string | null]>(defaultDateRange);
 
   const getQueryParams = useCallback((): ListQueryParams => {
     const params: ListQueryParams = {

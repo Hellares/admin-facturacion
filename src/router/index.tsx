@@ -17,6 +17,7 @@ const ClientListPage = lazy(() => import('@/features/clients/ClientListPage'));
 const ClientFormPage = lazy(() => import('@/features/clients/ClientFormPage'));
 const InvoiceListPage = lazy(() => import('@/features/invoices/InvoiceListPage'));
 const InvoiceFormPage = lazy(() => import('@/features/invoices/InvoiceFormPage'));
+const DetraccionesPage = lazy(() => import('@/features/invoices/DetraccionesPage'));
 const InvoiceDetailPage = lazy(() => import('@/features/invoices/InvoiceDetailPage'));
 const BoletaListPage = lazy(() => import('@/features/boletas/BoletaListPage'));
 const BoletaFormPage = lazy(() => import('@/features/boletas/BoletaFormPage'));
@@ -183,6 +184,7 @@ export const router = createBrowserRouter([
 
       // Alertas
       { path: 'plazo-alerts', element: <Suspense fallback={<Loading />}><PlazoAlertPage /></Suspense> },
+      { path: 'detracciones', element: <Suspense fallback={<Loading />}><DetraccionesPage /></Suspense> },
       { path: 'bancarizacion', element: <Suspense fallback={<Loading />}><BancarizacionPage /></Suspense> },
 
       // Settings / API integration

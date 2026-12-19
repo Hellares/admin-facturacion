@@ -34,6 +34,8 @@ export interface Invoice {
   detalles: DetalleItem[];
   leyendas?: Leyenda[];
   detraccion?: Detraccion;
+  /** Nota de credito que dejo sin efecto toda la factura (solo en el listado con_detraccion) */
+  nota_credito_total?: string | null;
   percepcion?: Percepcion;
   retencion?: RetencionDoc;
   descuentos?: DescuentoGlobal[];
@@ -150,6 +152,7 @@ export interface InvoiceListParams {
   cliente_documento?: string;
   monto_desde?: number;
   monto_hasta?: number;
+  con_detraccion?: 1;
   search?: string;
   page?: number;
   per_page?: number;

@@ -45,6 +45,7 @@ const menuItems = [
       { key: 'boletas', icon: <SnippetsOutlined />, label: 'Boletas', path: ROUTES.BOLETAS },
       { key: 'credit-notes', icon: <FileDoneOutlined />, label: 'Notas de Credito', path: ROUTES.CREDIT_NOTES },
       { key: 'debit-notes', icon: <FileSearchOutlined />, label: 'Notas de Debito', path: ROUTES.DEBIT_NOTES },
+      { key: 'detracciones', icon: <BankOutlined />, label: 'Detracciones', path: ROUTES.DETRACCIONES },
     ],
   },
   {
@@ -140,7 +141,7 @@ type AntMenuItem = NonNullable<React.ComponentProps<typeof Menu>['items']>[numbe
 const ROLE_MENU_ACCESS: Record<string, string[]> = {
   super_admin: ['*'], // all
   company_admin: [
-    'dashboard', 'ventas', 'invoices', 'boletas', 'credit-notes', 'debit-notes',
+    'dashboard', 'ventas', 'invoices', 'boletas', 'credit-notes', 'debit-notes', 'detracciones',
     'preventa', 'nota-ventas', 'cotizaciones',
     'despacho', 'dispatch-guides', 'transportists', 'vehicles', 'drivers',
     'sunat', 'anulaciones', 'daily-summaries', 'consulta-cpe',
@@ -151,7 +152,7 @@ const ROLE_MENU_ACCESS: Record<string, string[]> = {
     'api', 'my-api-token', 'monitor-correlativos', 'api-docs',
   ],
   company_user: [
-    'dashboard', 'ventas', 'invoices', 'boletas', 'credit-notes', 'debit-notes',
+    'dashboard', 'ventas', 'invoices', 'boletas', 'credit-notes', 'debit-notes', 'detracciones',
     'preventa', 'nota-ventas', 'cotizaciones',
     'despacho', 'dispatch-guides', 'transportists', 'vehicles', 'drivers',
     'sunat', 'anulaciones', 'daily-summaries', 'consulta-cpe',
@@ -162,7 +163,7 @@ const ROLE_MENU_ACCESS: Record<string, string[]> = {
     'config', 'catalogs',
   ],
   read_only: [
-    'dashboard', 'ventas', 'invoices', 'boletas', 'credit-notes', 'debit-notes',
+    'dashboard', 'ventas', 'invoices', 'boletas', 'credit-notes', 'debit-notes', 'detracciones',
     'preventa', 'nota-ventas', 'cotizaciones',
     'despacho', 'dispatch-guides', 'transportists', 'vehicles', 'drivers',
     'sunat', 'anulaciones', 'daily-summaries', 'consulta-cpe',

@@ -50,7 +50,7 @@ export const invoiceService = {
     const blob = new Blob([response.data], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
-    const filename = `facturas-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const filename = `${params?.con_detraccion ? 'detracciones' : 'facturas'}-${new Date().toISOString().slice(0, 10)}.xlsx`;
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
