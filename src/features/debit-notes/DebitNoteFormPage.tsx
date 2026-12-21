@@ -1,6 +1,7 @@
+import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Form, Select, DatePicker, Space, Button, Row, Col, message } from 'antd';
-import { useForm, FormProvider, Controller } from 'react-hook-form';
+import { useForm, FormProvider, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import dayjs from '@/lib/dayjs';
 import PageHeader from '@/components/common/PageHeader';
@@ -13,6 +14,7 @@ import { useCreateDebitNote, useDebitNoteMotivos } from './hooks/useDebitNotes';
 import { useCompanyContextStore } from '@/stores/company-context.store';
 import { showApiError } from '@/lib/api-error';
 import { MONEDA_OPTIONS } from '@/utils/constants';
+import { seriesParaDocAfectado } from '@/utils/sunat';
 
 export default function DebitNoteFormPage() {
   const navigate = useNavigate();
@@ -40,7 +42,15 @@ export default function DebitNoteFormPage() {
     },
   });
 
-  const { handleSubmit, control, setValue, formState: { errors } } = methods;
+  const { handleSubmit, control, setValue, getValues, formState: { errors } } = methods;
+
+  // La serie sigue al documento afectado: FD* para factura, BD* para boleta.
+  const tipoDocAfectado = useWatch({ control, name: 'tipo_doc_afectado' });
+  const seriesSucursal = selectedBranch?.series_nota_debito;
+  const seriesValidas = useMemo(() => seriesParaDocAfectado(seriesSucursal || [], tipoDocAfectado), [seriesSucursal, tipoDocAfectado]);
+  useEffect(() => {
+    if (!seriesValidas.includes(getValues('serie'))) setValue('serie', seriesValidas[0] || '');
+  }, [seriesValidas, getValues, setValue]);
 
   const onSubmit = async (values: DebitNoteFormValues) => {
     try {
@@ -70,7 +80,7 @@ export default function DebitNoteFormPage() {
                   <Col xs={24} sm={6} md={3}>
                     <Form.Item label="Serie" required>
                       <Controller name="serie" control={control} render={({ field }) => (
-                        <Select {...field} options={seriesND.map((s) => ({ value: s, label: s }))} placeholder="FD01" />
+                        <Select {...field} options={seriesValidas.map((s) => ({ value: s, label: s }))} placeholder={tipoDocAfectado === '03' ? 'BD01' : 'FD01'} />
                       )} />
                     </Form.Item>
                   </Col>

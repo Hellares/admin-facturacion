@@ -95,3 +95,12 @@ export function refrescarListaMientrasSeEnvia(query: EstadoQuery<{ data?: { esta
   const hayEnEnvio = (data?.data ?? []).some((d) => SE_ACTUALIZA_SOLO.includes(d.estado_sunat ?? ''));
   return hayEnEnvio && dataUpdateCount < MAX_CONSULTAS ? INTERVALO_MS : false;
 }
+
+/**
+ * Series de nota válidas para el documento afectado: SUNAT exige que la nota de
+ * una factura (01) use serie F* y la de una boleta (03) serie B* (error 2116).
+ */
+export function seriesParaDocAfectado(series: string[], tipoDocAfectado?: string): string[] {
+  const letra = tipoDocAfectado === '03' ? 'B' : 'F';
+  return series.filter((s) => s.toUpperCase().startsWith(letra));
+}

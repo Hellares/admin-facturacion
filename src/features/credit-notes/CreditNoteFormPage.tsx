@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Form, Select, DatePicker, Space, Button, Divider, Row, Col, Alert, message } from 'antd';
 import { useForm, FormProvider, Controller, useWatch } from 'react-hook-form';
@@ -16,6 +17,7 @@ import { getCreditNoteItemRestrictions } from './utils/motivo-restrictions';
 import { useCompanyContextStore } from '@/stores/company-context.store';
 import { showApiError } from '@/lib/api-error';
 import { MONEDA_OPTIONS } from '@/utils/constants';
+import { seriesParaDocAfectado } from '@/utils/sunat';
 
 export default function CreditNoteFormPage() {
   const navigate = useNavigate();
@@ -45,7 +47,15 @@ export default function CreditNoteFormPage() {
     },
   });
 
-  const { handleSubmit, control, setValue, formState: { errors } } = methods;
+  const { handleSubmit, control, setValue, getValues, formState: { errors } } = methods;
+
+  // La serie sigue al documento afectado: FC* para factura, BC* para boleta.
+  const tipoDocAfectado = useWatch({ control, name: 'tipo_doc_afectado' });
+  const seriesSucursal = selectedBranch?.series_nota_credito;
+  const seriesValidas = useMemo(() => seriesParaDocAfectado(seriesSucursal || [], tipoDocAfectado), [seriesSucursal, tipoDocAfectado]);
+  useEffect(() => {
+    if (!seriesValidas.includes(getValues('serie'))) setValue('serie', seriesValidas[0] || '');
+  }, [seriesValidas, getValues, setValue]);
 
   // Restringir edicion de items segun motivo SUNAT
   const codMotivo = useWatch({ control, name: 'cod_motivo' });
@@ -81,7 +91,7 @@ export default function CreditNoteFormPage() {
                   <Col xs={24} sm={6} md={3}>
                     <Form.Item label="Serie" required validateStatus={errors.serie ? 'error' : ''}>
                       <Controller name="serie" control={control} render={({ field }) => (
-                        <Select {...field} options={seriesNC.map((s) => ({ value: s, label: s }))} placeholder="FC01" />
+                        <Select {...field} options={seriesValidas.map((s) => ({ value: s, label: s }))} placeholder={tipoDocAfectado === '03' ? 'BC01' : 'FC01'} />
                       )} />
                     </Form.Item>
                   </Col>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSunatInfo, formatSunatInfo, isRechazoReenviable, refrescarMientrasSeEnvia, refrescarListaMientrasSeEnvia } from './sunat';
+import { parseSunatInfo, formatSunatInfo, isRechazoReenviable, refrescarMientrasSeEnvia, refrescarListaMientrasSeEnvia, seriesParaDocAfectado } from './sunat';
 
 describe('parseSunatInfo', () => {
   it('devuelve null para vacío/null/undefined', () => {
@@ -104,5 +104,18 @@ describe('refrescar mientras se envía a SUNAT', () => {
   it('lista: consulta mientras alguna fila está en envío', () => {
     expect(refrescarListaMientrasSeEnvia(q({ data: [{ estado_sunat: 'ACEPTADO' }, { estado_sunat: 'EN_COLA' }] }))).toBe(3000);
     expect(refrescarListaMientrasSeEnvia(q({ data: [{ estado_sunat: 'ACEPTADO' }] }))).toBe(false);
+  });
+});
+
+describe('seriesParaDocAfectado', () => {
+  const series = ['FC01', 'BC01', 'fc02'];
+  it('factura: solo series F*', () => {
+    expect(seriesParaDocAfectado(series, '01')).toEqual(['FC01', 'fc02']);
+  });
+  it('boleta: solo series B*', () => {
+    expect(seriesParaDocAfectado(series, '03')).toEqual(['BC01']);
+  });
+  it('sin series de ese tipo: vacío', () => {
+    expect(seriesParaDocAfectado(['FC01'], '03')).toEqual([]);
   });
 });
